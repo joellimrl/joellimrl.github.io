@@ -1,11 +1,13 @@
-import {test} from 'node:test'
-import assert from 'node:assert/strict'
-import {readFileSync, existsSync} from 'node:fs'
-import {execFileSync} from 'node:child_process'
-test('publish the standalone Savour app with scoped offline assets',()=>{
- execFileSync(process.execPath,['scripts/build-site.mjs'])
- const manifest=JSON.parse(readFileSync('dist/savour/manifest.webmanifest','utf8'))
- assert.equal(manifest.scope,'./')
- for (const file of ['sw.js','index.html','food/pesto.webp',...manifest.icons.map(i=>i.src)]) assert.ok(existsSync('dist/savour/'+file))
- assert.equal(existsSync('dist/savour/src'),false)
-})
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+test('publish the pinned public configuration without shadowing the Savour project site', () => {
+  execFileSync(process.execPath, ['scripts/build-site.mjs']);
+  assert.equal(existsSync('dist/savour'), false);
+  const config = readFileSync('dist/data/savour.json');
+  assert.equal(createHash('sha256').update(config).digest('base64'), 'gaGB6pDkN85HCvBqz1E/kUtjazL+d+pEU4V6drwSJEs=');
+  assert.deepEqual(Object.keys(JSON.parse(config)), ['syncUrl']);
+});
