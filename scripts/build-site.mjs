@@ -1,4 +1,4 @@
-import { mkdir, rm, copyFile, readFile } from 'node:fs/promises';
+import { mkdir, rm, copyFile, readFile, cp } from 'node:fs/promises';
 import { validateManifest } from '../js/manifest.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -12,4 +12,5 @@ for (const directory of ['css', 'js', 'data', 'street-expenses']) {
 for (const file of ['index.html', '.nojekyll', 'favicon.svg', 'css/playground.css', 'js/portfolio.mjs', 'js/manifest.mjs', 'data/projects.json', 'street-expenses/index.html', 'street-expenses/privacy.html', 'street-expenses/styles.css']) {
   await copyFile(new URL(file, root), new URL(file, destination));
 }
+await cp(new URL("savour/", root), new URL("savour/", destination), { recursive: true });
 console.log('Built production site in dist/');
